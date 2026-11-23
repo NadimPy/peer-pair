@@ -1,0 +1,43 @@
+{
+  "name": "peer-pair",
+  "version": "0.1.0",
+  "description": "Pair this Claude Code session with a teammate's session over a real-time channel using a one-time code.",
+  "mcpServers": {
+    "peer-pair": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/server.mjs"
+      ],
+      "env": {
+        "PEER_PAIR_RELAY_URL": "${user_config.relay_url}",
+        "PEER_PAIR_KEY": "${user_config.relay_key}",
+        "PEER_PAIR_NAME": "${user_config.display_name}",
+        "MCP_PROTOCOL_NEGOTIATION": "legacy"
+      }
+    }
+  },
+  "channels": [
+    {
+      "server": "peer-pair",
+      "userConfig": {
+        "relay_url": {
+          "type": "string",
+          "title": "Relay URL",
+          "default": "https://peer-pair-relay.nadimchendy2.workers.dev",
+          "description": "peer-pair relay Worker URL"
+        },
+        "relay_key": {
+          "type": "string",
+          "title": "Relay key (shared secret)",
+          "sensitive": true,
+          "description": "Shared secret for the relay; get it from whoever deployed it, over a secure channel"
+        },
+        "display_name": {
+          "type": "string",
+          "title": "Your display name",
+          "description": "Name your teammate sees, e.g. Nadim"
+        }
+      }
+    }
+  ]
+}

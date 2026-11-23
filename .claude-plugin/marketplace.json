@@ -1,0 +1,14 @@
+{
+  "name": "peer-pair",
+  "owner": {
+    "name": "peer-pair"
+  },
+  "plugins": [
+    {
+      "name": "peer-pair",
+      "source": "./plugin",
+      "description": "Real-time pairing channel between two Claude Code sessions."
+    }
+  ],
+  "description": "Real-time pairing between two Claude Code sessions"
+}

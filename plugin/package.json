@@ -1,0 +1,1 @@
+{"name":"peer-pair-plugin","private":true,"type":"module","scripts":{"build":"esbuild src/server.mjs --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\""},"devDependencies":{"@modelcontextprotocol/sdk":"^1.32.2","esbuild":"^0.28.2"}}
