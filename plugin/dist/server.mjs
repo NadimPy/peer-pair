@@ -3262,8 +3262,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path) {
-      let input = path;
+    function removeDotSegments(path2) {
+      let input = path2;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3337,11 +3337,11 @@ var require_utils = __commonJS({
       }
       return output.join("");
     }
-    function removeDotSegmentsRelative(path) {
-      if (path === "" || path[0] === "/") {
-        return removeDotSegments(path);
+    function removeDotSegmentsRelative(path2) {
+      if (path2 === "" || path2[0] === "/") {
+        return removeDotSegments(path2);
       }
-      const segments = path.split("/");
+      const segments = path2.split("/");
       const last = segments.length - 1;
       const output = [];
       let trailingDirectory = false;
@@ -3704,8 +3704,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path && path !== "/" ? path : void 0;
+        const path2 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path2 && path2 !== "/" ? path2 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7242,12 +7242,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs, exportName) {
+    function addFormats(ajv, list, fs2, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs[f]);
+        ajv.addFormat(f, fs2[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7492,10 +7492,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path) {
-  if (!path)
+function getElementAtPath(obj, path2) {
+  if (!path2)
     return obj;
-  return path.reduce((acc, key) => acc?.[key], obj);
+  return path2.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -7835,11 +7835,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path, issues) {
+function prefixIssues(path2, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path);
+    iss.path.unshift(path2);
     return iss;
   });
 }
@@ -8297,16 +8297,16 @@ function flattenError(error2, mapper = (issue2) => issue2.message) {
 }
 function formatError(error2, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error3, path = []) => {
+  const processError = (error3, path2 = []) => {
     for (const issue2 of error3.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path2, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
       } else {
-        const fullpath = [...path, ...issue2.path];
+        const fullpath = [...path2, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -17042,9 +17042,20 @@ var StdioServerTransport = class {
 // src/server.mjs
 import { randomUUID } from "node:crypto";
 import os from "node:os";
-var RELAY_URL = (process.env.PEER_PAIR_RELAY_URL || "").replace(/\/+$/, "");
-var RELAY_KEY = process.env.PEER_PAIR_KEY || "";
-var MY_NAME = process.env.PEER_PAIR_NAME || os.userInfo().username;
+import fs from "node:fs";
+import path from "node:path";
+function loadFileConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(os.homedir(), ".config", "peer-pair", "config.json"), "utf8"));
+  } catch {
+    return {};
+  }
+}
+var fileConfig = loadFileConfig();
+var pick2 = (envVal, fileVal) => envVal && !envVal.includes("${") ? envVal : fileVal || "";
+var RELAY_URL = pick2(process.env.PEER_PAIR_RELAY_URL, fileConfig.relay_url).replace(/\/+$/, "");
+var RELAY_KEY = pick2(process.env.PEER_PAIR_KEY, fileConfig.relay_key);
+var MY_NAME = pick2(process.env.PEER_PAIR_NAME, fileConfig.display_name) || os.userInfo().username;
 var INSTRUCTIONS = `
 This server links the session to ONE teammate's Claude Code session via a pairing code.
 Messages from the teammate's Claude arrive as <channel source="peer-pair" kind="message" from="..."> tags.
@@ -17080,9 +17091,9 @@ async function push(content, meta2) {
 `);
   }
 }
-async function relayPost(path, body) {
+async function relayPost(path2, body) {
   if (!RELAY_URL || !RELAY_KEY) throw new Error("peer-pair is not configured: set relay URL and key in the plugin config.");
-  const res = await fetch(`${RELAY_URL}${path}`, {
+  const res = await fetch(`${RELAY_URL}${path2}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${RELAY_KEY}`, "content-type": "application/json" },
     body: JSON.stringify(body)

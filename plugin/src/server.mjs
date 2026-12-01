@@ -7,9 +7,25 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 
-const RELAY_URL = (process.env.PEER_PAIR_RELAY_URL || "").replace(/\/+$/, "");
-const RELAY_KEY = process.env.PEER_PAIR_KEY || "";
-const MY_NAME = process.env.PEER_PAIR_NAME || os.userInfo().username;
+import fs from "node:fs";
+import path from "node:path";
+
+// Settings come from the plugin config (env) or, as a fallback,
+// ~/.config/peer-pair/config.json: {"relay_url": "...", "relay_key": "...", "display_name": "..."}
+function loadFileConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(os.homedir(), ".config", "peer-pair", "config.json"), "utf8"));
+  } catch {
+    return {};
+  }
+}
+const fileConfig = loadFileConfig();
+// Ignore empty values and unresolved "${user_config.x}" placeholders.
+const pick = (envVal, fileVal) => (envVal && !envVal.includes("${") ? envVal : fileVal || "");
+
+const RELAY_URL = pick(process.env.PEER_PAIR_RELAY_URL, fileConfig.relay_url).replace(/\/+$/, "");
+const RELAY_KEY = pick(process.env.PEER_PAIR_KEY, fileConfig.relay_key);
+const MY_NAME = pick(process.env.PEER_PAIR_NAME, fileConfig.display_name) || os.userInfo().username;
 
 const INSTRUCTIONS = `
 This server links the session to ONE teammate's Claude Code session via a pairing code.

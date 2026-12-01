@@ -13,6 +13,15 @@ claude plugin install peer-pair@peer-pair
 ```
 It asks for relay URL, relay key (shared secret, get it securely, never in plain chat), and your display name.
 
+If the `/plugin` menu doesn't show the relay key field, create `~/.config/peer-pair/config.json` instead:
+```bash
+mkdir -p ~/.config/peer-pair
+cat > ~/.config/peer-pair/config.json <<'JSON'
+{"relay_url": "https://peer-pair-relay.nadimchendy2.workers.dev", "relay_key": "PASTE-KEY-HERE", "display_name": "YourName"}
+JSON
+chmod 600 ~/.config/peer-pair/config.json
+```
+
 Launch Claude with the channel enabled (custom channels need the dev flag during research preview):
 ```bash
 alias claude-pair='claude --dangerously-load-development-channels plugin:peer-pair@peer-pair'
